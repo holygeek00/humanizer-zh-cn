@@ -1,79 +1,81 @@
 #!/usr/bin/env python3
-"""Validate the Chinese Humanizer package without external dependencies."""
-
-from __future__ import annotations
+"""Check the Chinese skill and its distribution formats with the standard library."""
 
 import json
 import re
 from pathlib import Path
 
-
-ROOT = Path(__file__).resolve().parent.parent
-SKILL = (ROOT / "SKILL.md").read_text(encoding="utf-8")
-README = (ROOT / "README.md").read_text(encoding="utf-8")
-LOCALIZATION = (ROOT / "LOCALIZATION.md").read_text(encoding="utf-8")
-LICENSE = (ROOT / "LICENSE").read_text(encoding="utf-8")
-PLUGIN = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))
-OPENAI = (ROOT / "agents" / "openai.yaml").read_text(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[1]
+NAME = "humanizer-zh"
+REPO = "holygeek00/humanizer-zh-cn"
 
 
-def require(match: re.Match[str] | None, message: str) -> re.Match[str]:
-    if match is None:
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def manifest(path):
+    return json.loads(read(path))
+
+
+def check(condition, message):
+    if not condition:
         raise SystemExit(message)
-    return match
 
 
-frontmatter = require(
-    re.match(r"\A---\n(.*?)\n---\n", SKILL, re.DOTALL),
-    "SKILL.md must start with YAML frontmatter",
-).group(1)
+def capture(pattern, text, field):
+    match = re.search(pattern, text, re.MULTILINE)
+    check(match, f"Missing or invalid {field}")
+    return match.group(1)
 
-if not re.search(r"(?m)^name:\s+humanizer-zh\s*$", frontmatter):
-    raise SystemExit("SKILL.md name must be humanizer-zh")
 
-for nonportable_key in ("compatibility:", "allowed-tools:"):
-    if re.search(rf"(?m)^{re.escape(nonportable_key)}", frontmatter):
-        raise SystemExit(f"Remove nonportable frontmatter key: {nonportable_key[:-1]}")
+skill = read("SKILL.md")
+readme = read("README.md")
+header = capture(r"\A---\n([\s\S]+?)\n---\n", skill, "frontmatter")
+check(f"name: {NAME}" in header.splitlines(), "Incorrect skill name")
+check("license: MIT" in header.splitlines(), "Missing MIT license")
+check(not re.search(r"^(version|compatibility|allowed-tools):", header, re.M),
+      "Unexpected top-level frontmatter key")
+version = capture(r'^metadata:\n  version: "(\d+\.\d+\.\d+-zh\.\d+)"$', header, "metadata.version")
+description = capture(r"^description: \|\n  (\S.*)$", header, "description")
+check(capture(r"^- \*\*([0-9][^*]+)\*\*", readme, "README version") == version,
+      "Update README release notes")
+check(capture(r"^## ([0-9].*)$", read("CHANGELOG.md"), "changelog version") == version,
+      "Update CHANGELOG.md")
+check(len(skill.splitlines()) <= 500, "SKILL.md exceeds 500 lines")
+patterns = re.findall(r"^### (\d+)\. (.+)$", skill, re.M)
+table = re.findall(r"^\| (\d+) \| ([^|]+) \|", readme, re.M)
+check([n for n, _ in patterns] == [str(n) for n in range(1, 34)], "Expected patterns 1-33 in order")
+check(table == patterns, "README pattern numbers and titles must match SKILL.md in order")
+check((ROOT / "SKILL.md").read_bytes() == (ROOT / "skills/humanizer-zh/SKILL.md").read_bytes(),
+      "Copy SKILL.md to skills/humanizer-zh/SKILL.md")
+check("Copyright (c) 2025 Siqi Chen" in read("LICENSE"), "Missing upstream copyright")
+for path in ("README.md", "SKILL.md", "LOCALIZATION.md"):
+    text = read(path)
+    check("Siqi Chen" in text and "https://github.com/blader/humanizer" in text,
+          f"Missing attribution in {path}")
+check("$humanizer-zh" in read("agents/openai.yaml"), "Incorrect default prompt")
 
-version_pattern = r"[0-9]+\.[0-9]+\.[0-9]+-zh\.[0-9]+"
-skill_version = require(
-    re.search(rf'(?m)^\s+version:\s*["\']({version_pattern})["\']\s*$', frontmatter),
-    "SKILL.md metadata.version is missing or not a zh version",
-).group(1)
-readme_version = require(
-    re.search(rf"(?m)^- \*\*({version_pattern})\*\*", README),
-    "README version history is missing",
-).group(1)
+for path, source in ((".claude-plugin/marketplace.json", "./"),
+                     (".agents/plugins/marketplace.json", {"source": "local", "path": "./skills"})):
+    market = manifest(path)
+    check(market["name"] == "humanizer-zh-cn" and len(market["plugins"]) == 1, path)
+    entry = market["plugins"][0]
+    check(entry["name"] == NAME and entry["source"] == source, f"Incorrect plugin source in {path}")
+    if path.startswith(".claude"):
+        check(entry["description"] == description, f"Update description in {path}")
 
-versions = {skill_version, readme_version, str(PLUGIN.get("version", ""))}
-if len(versions) != 1:
-    raise SystemExit(f"Version mismatch: {sorted(versions)}")
+for path, loader in ((".claude-plugin/plugin.json", ["./"]), (".cursor-plugin/plugin.json", None),
+                     ("skills/.codex-plugin/plugin.json", "./humanizer-zh"), ("package.json", ["./"])):
+    plugin = manifest(path)
+    check(plugin["name"] == NAME and plugin["license"] == "MIT", f"Incorrect identity in {path}")
+    check(plugin["description"] == description, f"Update description in {path}")
+    if path == "package.json":
+        check("version" not in plugin and plugin["repository"] == f"github:{REPO}", path)
+        check(plugin["pi"]["skills"] == loader, "Check pi skill location")
+    else:
+        check(plugin["version"] == version, f"Update version in {path}")
+        check(plugin["repository"] == f"https://github.com/{REPO}", f"Check repository in {path}")
+        check(plugin.get("skills") == loader, f"Check skill location in {path}")
 
-pattern_numbers = [int(number) for number in re.findall(r"(?m)^### ([0-9]+)\. ", SKILL)]
-if pattern_numbers != list(range(1, 34)):
-    raise SystemExit(f"Expected patterns 1-33, found {pattern_numbers}")
-
-readme_numbers = {int(number) for number in re.findall(r"(?m)^\| ([0-9]+) \|", README)}
-if readme_numbers != set(range(1, 34)):
-    raise SystemExit("README pattern table must contain patterns 1-33")
-
-if len(SKILL.splitlines()) > 500:
-    raise SystemExit("SKILL.md exceeds the 500-line portability budget")
-
-required_attribution = (
-    "https://github.com/blader/humanizer",
-    "Siqi Chen",
-    "Copyright (c) 2025 Siqi Chen",
-)
-combined = README + LOCALIZATION + LICENSE
-for value in required_attribution:
-    if value not in combined:
-        raise SystemExit(f"Required upstream attribution is missing: {value}")
-
-if "humanizer-zh" not in OPENAI or "$humanizer-zh" not in OPENAI:
-    raise SystemExit("agents/openai.yaml does not reference humanizer-zh")
-
-if PLUGIN.get("name") != "humanizer-zh" or PLUGIN.get("license") != "MIT":
-    raise SystemExit("Claude plugin name or license is incorrect")
-
-print(f"Chinese Humanizer package v{skill_version} is valid")
+print(f"Chinese Humanizer package v{version} is valid")

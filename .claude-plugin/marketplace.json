@@ -1,5 +1,5 @@
 {
-  "$schema": "https://json.schemastore.org/claude-code-marketplace-manifest.json",
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "humanizer-zh-cn",
   "owner": {
     "name": "holygeek00",
@@ -10,9 +10,16 @@
     {
       "name": "humanizer-zh",
       "source": "./",
-      "description": "去除中文文本中的 AI 写作痕迹，保留事实、原意和作者声线。",
+      "description": "去掉中文里的 AI 味、黑话和套话，保留原意、事实和作者的语气。",
       "license": "MIT",
-      "keywords": ["writing", "editing", "humanize", "chinese", "中文", "去AI味"]
+      "keywords": [
+        "writing",
+        "editing",
+        "humanize",
+        "chinese",
+        "中文",
+        "去AI味"
+      ]
     }
   ]
 }

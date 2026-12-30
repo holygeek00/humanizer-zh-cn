@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 安装和使用
+    url: https://github.com/holygeek00/humanizer-zh-cn#常见问题
+    about: 查看安装方式、适用范围和常见问题。

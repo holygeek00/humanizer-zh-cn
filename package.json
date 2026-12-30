@@ -1,0 +1,15 @@
+{
+  "name": "humanizer-zh",
+  "private": true,
+  "description": "去掉中文里的 AI 味、黑话和套话，保留原意、事实和作者的语气。",
+  "license": "MIT",
+  "repository": "github:holygeek00/humanizer-zh-cn",
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "skills": [
+      "./"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "humanizer-zh-cn",
+  "plugins": [
+    {
+      "name": "humanizer-zh",
+      "source": {
+        "source": "local",
+        "path": "./skills"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

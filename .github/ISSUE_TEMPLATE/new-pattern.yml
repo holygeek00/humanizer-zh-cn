@@ -1,0 +1,24 @@
+name: 新的中文写作模式
+description: 现有模式还覆盖不到的中文表达问题。
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: before
+    attributes:
+      label: 原句
+      description: 请先删除个人信息和非公开内容。
+    validations:
+      required: true
+  - type: textarea
+    id: after
+    attributes:
+      label: 建议怎么写
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 现有规则漏掉了什么
+      description: 请指出最接近的模式，说明差别。
+    validations:
+      required: true

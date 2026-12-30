@@ -1,0 +1,20 @@
+{
+  "name": "humanizer-zh",
+  "description": "去掉中文里的 AI 味、黑话和套话，保留原意、事实和作者的语气。",
+  "version": "5.0.2-zh.1",
+  "author": {
+    "name": "holygeek00 (中文本地化) / Siqi Chen (原作)",
+    "url": "https://github.com/holygeek00"
+  },
+  "homepage": "https://github.com/holygeek00/humanizer-zh-cn",
+  "repository": "https://github.com/holygeek00/humanizer-zh-cn",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "editing",
+    "humanize",
+    "chinese",
+    "中文",
+    "去AI味"
+  ]
+}

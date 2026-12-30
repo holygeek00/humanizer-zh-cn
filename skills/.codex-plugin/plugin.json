@@ -1,0 +1,35 @@
+{
+  "name": "humanizer-zh",
+  "version": "5.0.2-zh.1",
+  "description": "去掉中文里的 AI 味、黑话和套话，保留原意、事实和作者的语气。",
+  "author": {
+    "name": "holygeek00 (中文本地化) / Siqi Chen (原作)",
+    "url": "https://github.com/holygeek00"
+  },
+  "homepage": "https://github.com/holygeek00/humanizer-zh-cn",
+  "repository": "https://github.com/holygeek00/humanizer-zh-cn",
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "editing",
+    "humanize",
+    "chinese",
+    "中文",
+    "去AI味"
+  ],
+  "skills": "./humanizer-zh",
+  "interface": {
+    "displayName": "中文 Humanizer",
+    "shortDescription": "清理中文套话和黑话，保留作者语气",
+    "longDescription": "去掉中文里的 AI 味、黑话和套话，保留原意、事实和作者的语气。支持按样稿改写、只审校和编辑文件。",
+    "category": "Productivity",
+    "developerName": "holygeek00",
+    "websiteUrl": "https://github.com/holygeek00/humanizer-zh-cn",
+    "logo": "./.codex-plugin/logo.png",
+    "defaultPrompt": [
+      "用 $humanizer-zh 改写这段中文，保留原意和语气。",
+      "用 $humanizer-zh 指出这篇文章的套话，只审校。",
+      "用 $humanizer-zh 润色这个文件的正文。"
+    ]
+  }
+}

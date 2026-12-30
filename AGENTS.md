@@ -16,6 +16,20 @@
 
 ```bash
 python3 scripts/validate-package.py
+bash tests/sync-upstream.sh
 npx skills add . --list
 claude plugin validate .
+```
+
+## 5.x 打包与回归检查
+
+- 改根目录 `SKILL.md` 后运行 `cp SKILL.md skills/humanizer-zh/SKILL.md`。不要单独编辑副本。
+- 同步 README 模式表的编号和标题、版本记录、CHANGELOG.md、Claude、Cursor 和 Codex 插件版本。同步技能描述首句和插件描述。
+- Codex 市场指向 `./skills`，清单在 `skills/.codex-plugin/plugin.json`。保持 ZIP 只含根技能。
+- 规则变化参考 [中文回归用例](tests/edits.md)。发布前另运行以下检查。
+
+```bash
+cmp SKILL.md skills/humanizer-zh/SKILL.md
+claude plugin validate .claude-plugin/plugin.json
+gh skill publish ./skills --dry-run
 ```

@@ -1,14 +1,23 @@
 {
-  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "humanizer-zh",
-  "description": "去除中文文本中的 AI 写作痕迹，保留事实、原意和作者声线。基于 blader/humanizer 本地化。",
-  "version": "2.9.1-zh.2",
+  "description": "去掉中文里的 AI 味、黑话和套话，保留原意、事实和作者的语气。",
+  "version": "5.0.2-zh.1",
   "author": {
-    "name": "Siqi Chen (blader); Chinese localization by holygeek00",
-    "url": "https://github.com/blader"
+    "name": "holygeek00 (中文本地化) / Siqi Chen (原作)",
+    "url": "https://github.com/holygeek00"
   },
   "homepage": "https://github.com/holygeek00/humanizer-zh-cn",
   "repository": "https://github.com/holygeek00/humanizer-zh-cn",
   "license": "MIT",
-  "keywords": ["writing", "editing", "ai-detection", "humanize", "chinese", "中文", "去AI味"]
+  "keywords": [
+    "writing",
+    "editing",
+    "humanize",
+    "chinese",
+    "中文",
+    "去AI味"
+  ],
+  "skills": [
+    "./"
+  ]
 }
